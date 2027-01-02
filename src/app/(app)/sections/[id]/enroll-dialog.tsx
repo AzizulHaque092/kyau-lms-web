@@ -66,7 +66,7 @@ export function EnrollDialog({
           One per line, or paste a column from Excel. Up to {MAX} at a time. If any entry is wrong, nobody is enrolled;
           students already in the section are skipped. {canCreateUsers
             ? "Create missing accounts on the Users page first."
-            : "Students need an LMS account first; ask the department's admin to create missing ones."}
+            : "For a student without an LMS account, use New student instead."}
         </p>
       </div>
     </FormDialog>
