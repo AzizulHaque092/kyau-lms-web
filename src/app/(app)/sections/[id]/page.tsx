@@ -19,6 +19,7 @@ import { AttendanceCard } from "./attendance-card";
 import { ClassesCard } from "./classes-card";
 import { EnrollDialog } from "./enroll-dialog";
 import { MaterialsCard } from "./materials-card";
+import { NewStudentDialog } from "./new-student-dialog";
 import { QuizzesCard } from "./quizzes-card";
 import { RoutineCard } from "./routine-card";
 import { TeachersDialog } from "./teachers-dialog";
@@ -33,7 +34,7 @@ export default function SectionPage() {
   const isStaff = !!s && (s.canManage || teaches);
   const students = useLoad(() => (isStaff ? sectionsApi.students(id) : Promise.resolve(null)), [id, isStaff]);
 
-  const [dialog, setDialog] = useState<"teachers" | "enroll" | "rename" | null>(null);
+  const [dialog, setDialog] = useState<"teachers" | "enroll" | "newStudent" | "rename" | null>(null);
   // Bumped when routine, classes or materials change, so the cards that show them reload.
   const [contentVersion, setContentVersion] = useState(0);
   const contentChanged = () => setContentVersion((v) => v + 1);
@@ -54,6 +55,8 @@ export default function SectionPage() {
   if (!s) return <FullPageSpinner />;
 
   const editable = s.canManage && !s.readOnly;
+  // The section's own teachers may enroll too; removing students stays with the department.
+  const canEnroll = isStaff && !s.readOnly;
   // Renaming and deleting: the Super Admin, or the department's admin (canManage covers the department).
   const isAdmin = user.role === "SUPER_ADMIN" || (user.role === "ADMIN" && s.canManage);
 
@@ -174,7 +177,7 @@ export default function SectionPage() {
         )}
       </div>
 
-      <RoutineCard section={s} onChanged={contentChanged} />
+      <RoutineCard section={s} teaches={teaches} onChanged={contentChanged} />
       <ClassesCard section={s} teaches={teaches} version={contentVersion} onChanged={contentChanged} />
       {(isStaff || user.role === "STUDENT") && <AttendanceCard section={s} version={contentVersion} />}
       <MaterialsCard section={s} teaches={teaches} version={contentVersion} onChanged={contentChanged} />
@@ -187,7 +190,17 @@ export default function SectionPage() {
             <h2 className="text-base font-semibold text-slate-900">
               Students <span className="font-normal text-slate-500">({s.studentCount})</span>
             </h2>
-            {editable && <Button onClick={() => setDialog("enroll")}>Enroll students</Button>}
+            {canEnroll && (
+              <div className="flex flex-wrap gap-2">
+                {/* Admins create accounts on the Users page. */}
+                {teaches && (
+                  <Button variant="secondary" onClick={() => setDialog("newStudent")}>
+                    New student
+                  </Button>
+                )}
+                <Button onClick={() => setDialog("enroll")}>Enroll students</Button>
+              </div>
+            )}
           </div>
           {students.error && <Alert>{students.error}</Alert>}
           {!students.data ? (
@@ -263,6 +276,18 @@ export default function SectionPage() {
               `Enrolled ${enrolled} student${enrolled === 1 ? "" : "s"}` +
                 (alreadyEnrolled ? `; ${alreadyEnrolled} already enrolled.` : "."),
             );
+            section.reload();
+            students.reload();
+          }}
+        />
+      )}
+      {dialog === "newStudent" && (
+        <NewStudentDialog
+          section={s}
+          onClose={() => setDialog(null)}
+          onAdded={(name) => {
+            setDialog(null);
+            setNotice(`${name} was added and enrolled.`);
             section.reload();
             students.reload();
           }}

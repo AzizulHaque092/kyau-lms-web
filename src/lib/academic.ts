@@ -1,5 +1,5 @@
 import { api } from "./api";
-import type { Course, Department, EnrolledStudent, Faculty, Program, Section, Semester, Teacher } from "./types";
+import type { AdminUser, Course, Department, EnrolledStudent, Faculty, Program, Section, Semester, Teacher } from "./types";
 
 // One function per backend endpoint (backend/src/modules/academic/academic.routes.ts).
 
@@ -15,6 +15,7 @@ export type FacultyInput = { name: string; code: string };
 export type DepartmentInput = { name: string; code: string; facultyId?: string | null };
 export type ProgramInput = { departmentId: string; name: string };
 export type SemesterInput = { name: string; startDate: string; endDate: string };
+export type NewStudentInput = { name: string; email: string; universityId: string | null; phone: string | null };
 export type CourseInput = { programId: string; code: string; title: string; credits: number };
 
 export const facultiesApi = {
@@ -110,6 +111,9 @@ export const sectionsApi = {
     api<{ students: EnrolledStudent[] }>("GET", `/sections/${id(key)}/students`).then((r) => r.students),
   enroll: (key: string, students: string[]) =>
     api<{ enrolled: number; alreadyEnrolled: number }>("POST", `/sections/${id(key)}/enroll`, { students }),
+  /** A section's teacher creates a student account, enrolled at once. */
+  addNewStudent: (key: string, data: NewStudentInput) =>
+    api<{ user: AdminUser; temporaryPassword: string }>("POST", `/sections/${id(key)}/students`, data),
   unenroll: (key: string, studentId: string) => api("DELETE", `/sections/${id(key)}/students/${id(studentId)}`),
   join: (code: string) => api<{ section: Section }>("POST", "/sections/join", { code }).then(section),
 };

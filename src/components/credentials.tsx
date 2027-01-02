@@ -5,7 +5,13 @@ import type { Credential } from "@/lib/types";
 import { Alert, Button } from "./ui";
 
 /** Login details for one user, shown once after create or reset. */
-export function CredentialCard({ credential }: { credential: Credential }) {
+export function CredentialCard({
+  credential,
+  ifLost = "issue a new one from the Users list.",
+}: {
+  credential: Credential;
+  ifLost?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const loginId = credential.universityId ?? credential.email;
   const text = `KYAU LMS\nSign in: ${loginId}\nTemporary password: ${credential.temporaryPassword}\nYou will be asked to set your own password.`;
@@ -23,8 +29,8 @@ export function CredentialCard({ credential }: { credential: Credential }) {
   return (
     <div className="space-y-4">
       <Alert tone="info">
-        Give these details to <strong>{credential.name}</strong>. The password is shown only now; if it is lost, issue a
-        new one from the Users list.
+        Give these details to <strong>{credential.name}</strong>. The password is shown only now; if it is lost,{" "}
+        {ifLost}
       </Alert>
       <dl className="divide-y divide-slate-200 rounded-md ring-1 ring-slate-200">
         <div className="flex items-center justify-between gap-4 px-4 py-3">

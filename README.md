@@ -20,7 +20,7 @@ The backend's `APP_URL` must be this app's address (CORS and the links in emails
 | `/reset-password?token=…` | everyone | Target of the emailed link |
 | `/dashboard` | signed in | Role-aware home; teachers and students see today's classes and how many are tomorrow |
 | `/sections` | signed in | Sections the user may see (admins: department; teacher: taught; student: enrolled, join by code) |
-| `/sections/[id]` | signed in | Teachers, enrollment code, **Weekly routine** (department sets it; each slot becomes a class every week), **Classes** (teachers set topics, postpone, switch online/in person, attach notes, cancel, add extra classes; Join opens 10 min before), **Materials**, students |
+| `/sections/[id]` | signed in | Teachers, enrollment code, **Weekly routine** (the department or its teachers set it; each slot becomes a class every week), **Classes** (teachers set topics, postpone, switch online/in person, attach notes, cancel, add extra classes; Join opens 10 min before), **Materials**, students |
 | `/schedule` | teacher, student | Today, Tomorrow, week by week, and the weekly routine |
 | `/profile` | signed in | Photo, phone, change password |
 | `/admin/users` | admin | Search/filter, add, edit, deactivate, issue a new temporary password, CSV/Excel import |
