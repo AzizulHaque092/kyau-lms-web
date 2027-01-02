@@ -11,16 +11,24 @@ import { useLoad } from "@/lib/use-load";
 import { DURATIONS, durationLabel, ModePicker } from "./class-dialog";
 
 /**
- * The section's weekly routine. The department (Super Admin, its admin or Head) sets it; each
- * slot becomes a class every week until the semester ends.
+ * The section's weekly routine. The department (Super Admin, its admin or Head) or the
+ * section's teachers set it; each slot becomes a class every week until the semester ends.
  */
-export function RoutineCard({ section, onChanged }: { section: Section; onChanged: () => void }) {
+export function RoutineCard({
+  section,
+  teaches,
+  onChanged,
+}: {
+  section: Section;
+  teaches: boolean;
+  onChanged: () => void;
+}) {
   const slots = useLoad(() => routineApi.list(section.id), [section.id]);
   const [dialog, setDialog] = useState<{ existing?: RoutineSlot } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const canEdit = section.canManage && !section.readOnly;
+  const canEdit = (section.canManage || teaches) && !section.readOnly;
 
   async function remove(slot: RoutineSlot) {
     if (!confirm(`Remove ${DAY_NAMES[slot.dayOfWeek]} ${formatClock(slot.startTime)} from the routine? Its future classes are removed too, except ones a teacher has changed or added notes to.`)) return;
@@ -45,7 +53,7 @@ export function RoutineCard({ section, onChanged }: { section: Section; onChange
         <div>
           <h2 className="text-base font-semibold text-slate-900">Weekly routine</h2>
           <p className="text-sm text-slate-500">
-            {canEdit ? "Each slot becomes a class every week until the semester ends." : "Set by the department."}
+            {canEdit ? "Each slot becomes a class every week until the semester ends." : "Set by the department or the teacher."}
           </p>
         </div>
         {canEdit && slots.data && (

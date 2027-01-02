@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useUser } from "@/components/auth-provider";
 import { FormDialog, useSubmit } from "@/components/form-dialog";
 import { sectionsApi } from "@/lib/academic";
 import { ApiError } from "@/lib/api";
@@ -19,6 +20,8 @@ export function EnrollDialog({
   onEnrolled: (result: { enrolled: number; alreadyEnrolled: number }) => void;
 }) {
   const [text, setText] = useState("");
+  const user = useUser();
+  const canCreateUsers = user.role === "SUPER_ADMIN" || user.role === "ADMIN";
   const submit = useSubmit();
   // IDs and emails never contain spaces, commas or semicolons.
   const entries = text.split(/[\s,;]+/).filter(Boolean);
@@ -61,7 +64,9 @@ export function EnrollDialog({
         />
         <p className="mt-1 text-xs text-slate-500">
           One per line, or paste a column from Excel. Up to {MAX} at a time. If any entry is wrong, nobody is enrolled;
-          students already in the section are skipped. Create missing accounts on the Users page first.
+          students already in the section are skipped. {canCreateUsers
+            ? "Create missing accounts on the Users page first."
+            : "Students need an LMS account first; ask the department's admin to create missing ones."}
         </p>
       </div>
     </FormDialog>

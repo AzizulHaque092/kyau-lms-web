@@ -163,7 +163,7 @@ export function ClassesCard({
           {upcoming.length === 0 ? (
             <p className="py-3 text-sm text-slate-500">
               No upcoming classes.
-              {section.canManage && " Add a weekly routine above to fill the semester's calendar."}
+              {(section.canManage || teaches) && !section.readOnly && " Add a weekly routine above to fill the semester's calendar."}
             </p>
           ) : (
             list(shown)

@@ -161,7 +161,7 @@ function RoutineView({
   return (
     <Card title={`${data.semester.name} routine`} description="Every week, unless a class is moved or cancelled.">
       {days.length === 0 ? (
-        <p className="text-sm text-slate-500">The department hasn&apos;t set a routine for your sections yet.</p>
+        <p className="text-sm text-slate-500">No routine has been set for your sections yet.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {days.map(([d, slots]) => (

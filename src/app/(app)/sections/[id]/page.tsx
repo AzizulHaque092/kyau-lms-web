@@ -54,6 +54,8 @@ export default function SectionPage() {
   if (!s) return <FullPageSpinner />;
 
   const editable = s.canManage && !s.readOnly;
+  // The section's own teachers may enroll too; removing students stays with the department.
+  const canEnroll = isStaff && !s.readOnly;
   // Renaming and deleting: the Super Admin, or the department's admin (canManage covers the department).
   const isAdmin = user.role === "SUPER_ADMIN" || (user.role === "ADMIN" && s.canManage);
 
@@ -174,7 +176,7 @@ export default function SectionPage() {
         )}
       </div>
 
-      <RoutineCard section={s} onChanged={contentChanged} />
+      <RoutineCard section={s} teaches={teaches} onChanged={contentChanged} />
       <ClassesCard section={s} teaches={teaches} version={contentVersion} onChanged={contentChanged} />
       {(isStaff || user.role === "STUDENT") && <AttendanceCard section={s} version={contentVersion} />}
       <MaterialsCard section={s} teaches={teaches} version={contentVersion} onChanged={contentChanged} />
@@ -187,7 +189,7 @@ export default function SectionPage() {
             <h2 className="text-base font-semibold text-slate-900">
               Students <span className="font-normal text-slate-500">({s.studentCount})</span>
             </h2>
-            {editable && <Button onClick={() => setDialog("enroll")}>Enroll students</Button>}
+            {canEnroll && <Button onClick={() => setDialog("enroll")}>Enroll students</Button>}
           </div>
           {students.error && <Alert>{students.error}</Alert>}
           {!students.data ? (
